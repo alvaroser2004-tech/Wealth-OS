@@ -1,36 +1,46 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Wealth OS
 
-## Getting Started
+Gestor de finanzas personales: patrimonio, movimientos, objetivos de ahorro e inversiones. Versión 0.1 (MVP).
 
-First, run the development server:
+> **Almacenamiento**: en esta versión los datos se guardan **solo en tu navegador** (localStorage), sin cifrado ni sincronización. Descarga copias de seguridad desde *Configuración → Datos y privacidad*.
+
+> La primera vez se cargan **datos de demostración ficticios** (marcados con un aviso). Pulsa «Empezar con mis datos» para empezar desde cero.
+
+## Funcionalidades
+
+- **Resumen**: patrimonio neto, evolución (1 M, 3 M, 6 M, 1 A, Todo), distribución, ingresos/gastos/ahorro del mes con tasa de ahorro y mayores gastos, últimos movimientos y objetivos.
+- **Patrimonio**: cuentas bancarias y efectivo (crear, editar, eliminar), total calculado automáticamente.
+- **Movimientos**: ingresos, gastos y transferencias internas; búsqueda, filtros, edición y borrado con «Deshacer».
+- **Importación** CSV/Excel (.xlsx): detección de encabezados y columnas, cargo/abono o importe con signo, validación de fechas e importes, detección de duplicados y vista previa antes de confirmar. Todo se procesa en el navegador.
+- **Objetivos de ahorro**: progreso, cantidad restante, ahorro mensual necesario según la fecha límite, aportaciones rápidas.
+- **Inversiones**: cantidad invertida, valor actual, rentabilidad y reparto por tipo.
+- **Configuración**: moneda principal, formato de fecha, tema claro/oscuro/sistema, modo privacidad, decimales, gestión de cuentas, copia de seguridad JSON y restauración.
+
+## Desarrollo
+
+Requisitos: Node.js 22+.
+
+```bash
+npm install
+```
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+| Script | Qué hace |
+| --- | --- |
+| `npm run dev` | Servidor de desarrollo en http://localhost:3000 |
+| `npm run build` / `npm start` | Compilación y servidor de producción |
+| `npm test` | Tests unitarios (lógica financiera e importación) |
+| `npm run lint` · `npm run typecheck` | ESLint y TypeScript |
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+No hace falta ninguna variable de entorno. La arquitectura, las decisiones de cálculo y la hoja de ruta están en [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Vista previa en un solo archivo (`demo/`)
 
-## Learn More
+`demo/` compila la misma interfaz como una única página HTML (Vite) para verla en entornos sin servidor, como la vista de prueba de Claude. Las rutas pasan a anclas `#seccion` y la descarga de copias de seguridad se desactiva, porque ese visor bloquea las descargas. No forma parte del despliegue de la app.
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+cd demo && npm install && npm run build
+```

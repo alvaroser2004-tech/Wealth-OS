@@ -1,26 +1,608 @@
 @import "tailwindcss";
 
+/* Dark mode follows the resolved theme on <html data-theme>, set before first paint. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* ---------------------------------------------------------------------------
+   Design tokens
+   Neutral, low-saturation palette. Color is reserved for meaning:
+   green = positive, red = negative, chart series = categories.
+   --------------------------------------------------------------------------- */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+
+  --bg: #f5f5f7;
+  --surface: #ffffff;
+  --surface-muted: #f9f9fb;
+  --surface-sunken: #efeff2;
+  --border: rgb(0 0 0 / 0.07);
+  --border-strong: rgb(0 0 0 / 0.12);
+
+  --ink: #1d1d1f;
+  --ink-secondary: #6e6e73;
+  --ink-tertiary: #8a8a8f;
+  --ink-inverse: #ffffff;
+
+  --accent: #1d1d1f;
+  --accent-hover: #3a3a3c;
+  --focus: #0a66d6;
+
+  --positive: #1e8a57;
+  --positive-soft: rgb(30 138 87 / 0.1);
+  --negative: #c4453c;
+  --negative-soft: rgb(196 69 60 / 0.09);
+  --warning: #a2670f;
+  --warning-soft: rgb(162 103 15 / 0.1);
+
+  --series-bank: #2f6f9f;
+  --series-cash: #b07d2e;
+  --series-investments: #7559b8;
+  --series-line: #1d1d1f;
+  /* Validated pair (lightness + hue, protan-safe). Expenses below 3:1 → always shown with labels/values. */
+  --series-income: #1e8a64;
+  --series-expense: #d98a2b;
+  /* Net worth line colour follows the period's direction, as in Stocks. */
+  --trend-up: #2e9a52;
+  --trend-down: #d4483e;
+  --grid-dash: rgb(0 0 0 / 0.09);
+
+  --scrim: rgb(0 0 0 / 0.28);
+  --chrome: rgb(245 245 247 / 0.78);
+
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.04), 0 0 0 0.5px rgb(0 0 0 / 0.02);
+  --shadow-raised: 0 12px 40px -8px rgb(0 0 0 / 0.18), 0 2px 6px rgb(0 0 0 / 0.06);
+
+  /* Motion tokens (Emil Kowalski / Apple curves). */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  /* easeOutCubic (easings.net): gentler landing for data reveals that are meant to be watched. */
+  --ease-reveal: cubic-bezier(0.33, 1, 0.68, 1);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #000000;
+  --surface: #161618;
+  --surface-muted: #1c1c1e;
+  --surface-sunken: #222225;
+  --border: rgb(255 255 255 / 0.08);
+  --border-strong: rgb(255 255 255 / 0.14);
+
+  --ink: #f5f5f7;
+  --ink-secondary: #a1a1a6;
+  --ink-tertiary: #86868b;
+  --ink-inverse: #1d1d1f;
+
+  --accent: #f5f5f7;
+  --accent-hover: #d2d2d7;
+  --focus: #4c9bff;
+
+  --positive: #3fbf80;
+  --positive-soft: rgb(63 191 128 / 0.14);
+  --negative: #f07a70;
+  --negative-soft: rgb(240 122 112 / 0.13);
+  --warning: #e0a44a;
+  --warning-soft: rgb(224 164 74 / 0.13);
+
+  --series-bank: #5f9fd8;
+  --series-cash: #c3923c;
+  --series-investments: #9b85de;
+  --series-line: #f5f5f7;
+  --series-income: #2a8f69;
+  --series-expense: #c98a35;
+  --trend-up: #3fb06e;
+  --trend-down: #ec6f63;
+  --grid-dash: rgb(255 255 255 / 0.09);
+
+  --scrim: rgb(0 0 0 / 0.55);
+  --chrome: rgb(0 0 0 / 0.72);
+
+  --shadow-card: 0 0 0 0.5px rgb(255 255 255 / 0.04);
+  --shadow-raised: 0 16px 48px -8px rgb(0 0 0 / 0.7), 0 0 0 0.5px rgb(255 255 255 / 0.08);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-surface-sunken: var(--surface-sunken);
+  --color-line: var(--border);
+  --color-line-strong: var(--border-strong);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-secondary);
+  --color-ink-3: var(--ink-tertiary);
+  --color-ink-inverse: var(--ink-inverse);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-focus: var(--focus);
+  --color-positive: var(--positive);
+  --color-positive-soft: var(--positive-soft);
+  --color-negative: var(--negative);
+  --color-negative-soft: var(--negative-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-series-bank: var(--series-bank);
+  --color-series-cash: var(--series-cash);
+  --color-series-investments: var(--series-investments);
+  --color-series-income: var(--series-income);
+  --color-series-expense: var(--series-expense);
+
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", var(--font-inter), system-ui, "Segoe UI", Roboto, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", var(--font-inter), system-ui, "Segoe UI", Roboto, sans-serif;
+
+  --radius-card: 1.25rem;
+  --radius-control: 0.75rem;
+
+  --shadow-card: var(--shadow-card);
+  --shadow-raised: var(--shadow-raised);
+
+  --ease-out: var(--ease-out);
+  --ease-in-out: var(--ease-in-out);
+  --ease-drawer: var(--ease-drawer);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/*
+ * Page colours and type live outside any @layer and with extra specificity on purpose:
+ * hosts that embed the app (e.g. the Claude preview) inject unlayered resets for `body`,
+ * and unlayered rules always beat layered ones. Without this, inherited text (every amount)
+ * stayed black in dark mode.
+ */
+html body,
+.app-root {
+  /* Entering views start 24px to the right; clip (not hide) so phones never gain a sideways scroll. */
+  overflow-x: clip;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  letter-spacing: -0.005em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--focus) 22%, transparent);
+  }
+
+  input,
+  select,
+  textarea,
+  button {
+    font: inherit;
+    letter-spacing: inherit;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  /* Amounts: tabular figures so columns of numbers align. */
+  .num {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+  }
+
+  /* Size-specific tracking: large figures tighten, small labels loosen slightly. */
+  .display-xl {
+    font-family: var(--font-display);
+    font-size: clamp(2.25rem, 4.2vw, 3.25rem);
+    line-height: 1.04;
+    letter-spacing: -0.035em;
+    font-weight: 600;
+  }
+  .display-md {
+    font-family: var(--font-display);
+    font-size: 1.625rem;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+    font-weight: 600;
+  }
+  .title {
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    line-height: 1.15;
+    letter-spacing: -0.028em;
+    font-weight: 650;
+  }
+  .eyebrow {
+    font-size: 0.75rem;
+    line-height: 1.3;
+    letter-spacing: 0.01em;
+    font-weight: 500;
+    color: var(--ink-secondary);
+  }
+
+  /* Press feedback: instant on pointer-down, ~tens/day → subtle. */
+  .pressable {
+    transition:
+      transform 160ms var(--ease-out),
+      background-color 160ms ease,
+      color 160ms ease,
+      border-color 160ms ease,
+      opacity 160ms ease;
+  }
+  .pressable:active:not(:disabled) {
+    transform: scale(0.97);
+    transition-duration: 100ms;
+  }
+
+  /* ------------------------------------------------------------------------
+     Dialog: centered modal on desktop, bottom sheet on phones.
+     Entry/exit via @starting-style; exits retrace the entry path.
+     ------------------------------------------------------------------------ */
+  .dialog {
+    margin: auto;
+    max-height: min(88dvh, 52rem);
+    width: min(32rem, calc(100vw - 2rem));
+    border-radius: 1.5rem;
+    padding: 0;
+    color: var(--ink);
+    background: var(--surface);
+    border: 0.5px solid var(--border-strong);
+    box-shadow: var(--shadow-raised);
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 200ms var(--ease-out),
+      transform 200ms var(--ease-out),
+      overlay 200ms allow-discrete,
+      display 200ms allow-discrete;
+  }
+  .dialog-wide {
+    width: min(56rem, calc(100vw - 2rem));
+  }
+  .dialog:not([open]) {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  @starting-style {
+    .dialog[open] {
+      opacity: 0;
+      transform: scale(0.97);
+    }
+  }
+  .dialog::backdrop {
+    background: var(--scrim);
+    opacity: 1;
+    transition:
+      opacity 200ms ease,
+      overlay 200ms allow-discrete,
+      display 200ms allow-discrete;
+  }
+  .dialog:not([open])::backdrop {
+    opacity: 0;
+  }
+  @starting-style {
+    .dialog[open]::backdrop {
+      opacity: 0;
+    }
+  }
+
+  @media (max-width: 639px) {
+    .dialog,
+    .dialog-wide {
+      margin: auto 0 0 0;
+      width: 100%;
+      max-width: 100%;
+      max-height: 92dvh;
+      border-radius: 1.5rem 1.5rem 0 0;
+      border-bottom: 0;
+      transition:
+        transform 320ms var(--ease-drawer),
+        opacity 320ms var(--ease-drawer),
+        overlay 320ms allow-discrete,
+        display 320ms allow-discrete;
+    }
+    .dialog:not([open]) {
+      opacity: 1;
+      transform: translateY(100%);
+    }
+    @starting-style {
+      .dialog[open] {
+        opacity: 1;
+        transform: translateY(100%);
+      }
+    }
+  }
+
+  /* Toasts enter from and leave through the bottom edge. Transitions, not keyframes: rapid toasts retarget. */
+  .toast {
+    transition:
+      transform 400ms var(--ease-out),
+      opacity 400ms var(--ease-out);
+  }
+  @starting-style {
+    .toast {
+      opacity: 0;
+      transform: translateY(100%);
+    }
+  }
+  .toast[data-leaving="true"] {
+    opacity: 0;
+    transform: translateY(100%);
+    transition-duration: 200ms;
+  }
+
+  /* Translucent chrome (Apple materials): content scrolls underneath. */
+  .chrome {
+    background: var(--chrome);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Section change: what is on screen fades out towards the left, then the new
+   section fades in from the right. The exit is short so the tap still feels
+   immediate; a second tap during the exit simply retargets.
+   --------------------------------------------------------------------------- */
+@keyframes page-exit {
+  to {
+    opacity: 0;
+    transform: translate3d(-1.5rem, 0, 0);
+  }
+}
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(1.5rem, 0, 0);
+  }
+}
+.page-enter {
+  animation: page-enter 280ms var(--ease-out) both;
+}
+.page-exit {
+  animation: page-exit 180ms var(--ease-out) forwards;
+  pointer-events: none;
+}
+
+/* ---------------------------------------------------------------------------
+   Data reveal on entering a section: values grow from zero to their real size.
+   Pure CSS on transform / clip-path (no per-frame React renders). Fill mode
+   `backwards` so later value changes can still glide via transitions.
+   --------------------------------------------------------------------------- */
+@keyframes grow-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes grow-y {
+  from {
+    transform: scaleY(0);
+  }
+}
+/* Both ends must be the same shape: inset() → none cannot interpolate and would jump to the end. */
+@keyframes reveal-x {
+  from {
+    clip-path: inset(0 100% 0 0 round 999px);
+  }
+  to {
+    clip-path: inset(0 0 0 0 round 999px);
+  }
+}
+/* Progress bars. */
+.bar-fill {
+  transform: scaleX(var(--bar-value, 0));
+  transition: transform 700ms var(--ease-out);
+  animation: grow-x 1100ms var(--ease-reveal) 80ms backwards;
+}
+/* Stacked share bars: wiped in left to right. */
+.bar-reveal {
+  /* Starts once the section has slid in, so the wipe is seen from its first pixel. */
+  animation: reveal-x 1200ms var(--ease-reveal) 260ms backwards;
+}
+/* Area charts: every series rises from the chart floor (its own baseline). */
+.chart-rise .recharts-area {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: grow-y 1100ms var(--ease-reveal) 60ms backwards;
+}
+/* Donut: the ring is uncovered clockwise from twelve o'clock by an animated conic mask. */
+@property --sweep {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 360deg;
+}
+@keyframes donut-sweep {
+  from {
+    --sweep: 0deg;
+  }
+  to {
+    --sweep: 360deg;
+  }
+}
+.donut-sweep {
+  -webkit-mask-image: conic-gradient(#000 var(--sweep), transparent 0);
+  mask-image: conic-gradient(#000 var(--sweep), transparent 0);
+  animation: donut-sweep 1100ms var(--ease-reveal) 80ms backwards;
+}
+
+/* Net worth trace: the curve is hidden until the travelling dot starts drawing it. */
+.trace-pending:not([data-tracing]) .recharts-area {
+  opacity: 0;
+}
+/* The dot that draws the line. Positioned with transform only (driven by WAAPI). */
+.trace-dot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  border: 2.5px solid var(--surface);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--trace-color) 18%, transparent);
+  background: var(--trace-color);
+  opacity: 0;
+  pointer-events: none;
+}
+/* One soft pulse when the dot arrives at today's value. */
+@keyframes endpoint-pulse {
+  from {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(3.2);
+  }
+}
+.endpoint-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: endpoint-pulse 900ms var(--ease-out) both;
+}
+/* Range change: the old chart fades out, the new one fades in. Opacity only. */
+@keyframes chart-out {
+  to {
+    opacity: 0;
+  }
+}
+.chart-out {
+  animation: chart-out 160ms ease-out forwards;
+}
+.chart-in {
+  animation: fade-in 220ms ease-out both;
+}
+
+/* Nothing reveals behind the launch screen; it all plays once the mark lands. */
+html[data-launching] .bar-fill,
+html[data-launching] .bar-reveal,
+html[data-launching] .donut-sweep,
+html[data-launching] .chart-rise .recharts-area {
+  animation-play-state: paused;
+}
+
+/* ---------------------------------------------------------------------------
+   Launch screen (once per app open — the delight budget lives here).
+   The mark settles in; on exit it flies to the logo's place in the chrome
+   (FLIP, driven from JS) while the ground dissolves and the app rises in.
+   --------------------------------------------------------------------------- */
+@keyframes splash-mark-in {
+  from {
+    opacity: 0;
+    transform: scale(0.88);
+  }
+}
+@keyframes splash-text-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.375rem);
+  }
+}
+.splash-mark {
+  animation: splash-mark-in 700ms var(--ease-out) both;
+}
+.splash-text {
+  animation: splash-text-in 600ms var(--ease-out) 180ms both;
+}
+@keyframes app-rise {
+  from {
+    opacity: 0;
+    transform: scale(0.985) translateY(0.5rem);
+  }
+}
+.app-rise {
+  animation: app-rise 560ms var(--ease-out) 120ms both;
+}
+.app-fade {
+  animation: fade-in 560ms ease-out 120ms both;
+}
+/* While the launch mark is in flight, the real logo waits for it to land. */
+html[data-launching] [data-brand-target] {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-enter,
+  .app-rise {
+    animation-name: fade-in;
+  }
+  .page-exit {
+    animation-name: fade-out;
+  }
+  .bar-fill,
+  .bar-reveal,
+  .donut-sweep,
+  .chart-rise .recharts-area,
+  .endpoint-pulse {
+    transition: none;
+    animation: none;
+  }
+  .endpoint-pulse {
+    opacity: 0;
+  }
+  .splash-mark,
+  .splash-text {
+    animation-name: fade-in;
+  }
+  .pressable:active:not(:disabled) {
+    transform: none;
+  }
+  .dialog,
+  .dialog-wide,
+  .toast {
+    transition-property: opacity, overlay, display;
+  }
+  .dialog:not([open]),
+  .toast[data-leaving="true"] {
+    transform: none !important;
+  }
+  @starting-style {
+    .dialog[open],
+    .toast {
+      transform: none !important;
+    }
+  }
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .chrome {
+    background: var(--bg);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --border: rgb(0 0 0 / 0.25);
+    --ink-secondary: #48484a;
+  }
+  :root[data-theme="dark"] {
+    --border: rgb(255 255 255 / 0.3);
+    --ink-secondary: #d1d1d6;
+  }
+}
+
+/* Lock page scroll while a modal dialog is open. */
+html:has(dialog[open]) {
+  overflow: hidden;
 }

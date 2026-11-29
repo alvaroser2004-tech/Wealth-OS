@@ -39,3 +39,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# in-app preview build (demo/): its dependencies and output
+/demo/node_modules
+/demo/dist

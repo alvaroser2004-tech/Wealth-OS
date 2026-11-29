@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>Wealth OS</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
+    <style>
+      :root { --font-inter: "Inter"; }
+    </style>
+    <script>
+      (function(){try{var t=localStorage.getItem("wealth-os:theme")||"system";if(t==="system")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.setAttribute("data-theme",t)}catch(e){}})();
+    </script>
+  </head>
+  <body>
+    <div id="wealth-os-root"></div>
+    <script type="module" src="./main.tsx"></script>
+  </body>
+</html>

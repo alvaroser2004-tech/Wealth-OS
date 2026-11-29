@@ -1,0 +1,53 @@
+{
+  "_notice": "FICTITIOUS DEMO DATA. Every name, institution and amount is invented.",
+  "months": 12,
+  "seed": 12,
+  "accounts": {
+    "payroll": { "kind": "bank", "name": "Cuenta nómina", "institution": "Banco Atlántico (ficticio)", "opening": 2350 },
+    "savings": { "kind": "bank", "name": "Cuenta ahorro", "institution": "Banco Atlántico (ficticio)", "opening": 14500 },
+    "online": { "kind": "bank", "name": "Cuenta online", "institution": "Neobanco Delta (ficticio)", "opening": 640 },
+    "wallet": { "kind": "cash", "name": "Cartera", "institution": "", "opening": 120 },
+    "jar": { "kind": "cash", "name": "Hucha de casa", "institution": "", "opening": 260 }
+  },
+  "monthlyPlan": [
+    { "day": 1, "type": "expense", "description": "Alquiler piso", "category": "Vivienda", "account": "payroll", "amount": [950, 950] },
+    { "day": 1, "type": "expense", "description": "Abono transporte", "category": "Transporte", "account": "payroll", "amount": [40, 40] },
+    { "day": 2, "type": "expense", "description": "Supermercado", "category": "Supermercado", "account": "payroll", "amount": [62, 118] },
+    { "day": 3, "type": "transfer", "description": "Ahorro mensual", "category": "Transferencia interna", "account": "payroll", "to": "savings", "amount": [450, 450] },
+    { "day": 5, "type": "expense", "description": "Factura luz", "category": "Suministros", "account": "payroll", "amount": [48, 86] },
+    { "day": 6, "type": "expense", "description": "Fibra y móvil", "category": "Suscripciones", "account": "payroll", "amount": [44.9, 44.9] },
+    { "day": 7, "type": "transfer", "description": "Retirada cajero", "category": "Transferencia interna", "account": "payroll", "to": "wallet", "amount": [100, 100] },
+    { "day": 9, "type": "expense", "description": "Supermercado", "category": "Supermercado", "account": "payroll", "amount": [55, 104] },
+    { "day": 10, "type": "expense", "description": "Mercado del barrio", "category": "Supermercado", "account": "wallet", "amount": [18, 34] },
+    { "day": 12, "type": "expense", "description": "Cena con amigos", "category": "Restaurantes", "account": "payroll", "amount": [28, 64] },
+    { "day": 13, "type": "expense", "description": "Gimnasio", "category": "Salud", "account": "payroll", "amount": [39, 39] },
+    { "day": 14, "type": "expense", "description": "Cafetería", "category": "Restaurantes", "account": "wallet", "amount": [9, 22] },
+    { "day": 15, "type": "expense", "description": "Plataforma de streaming", "category": "Suscripciones", "account": "online", "amount": [12.99, 12.99] },
+    { "day": 16, "type": "expense", "description": "Supermercado", "category": "Supermercado", "account": "payroll", "amount": [58, 112] },
+    { "day": 18, "type": "expense", "description": "Compra online", "category": "Compras", "account": "online", "amount": [24, 96], "every": 2, "offset": 0 },
+    { "day": 19, "type": "expense", "description": "Cine", "category": "Ocio", "account": "wallet", "amount": [16, 26], "every": 2, "offset": 1 },
+    { "day": 20, "type": "expense", "description": "Gasolina", "category": "Transporte", "account": "payroll", "amount": [45, 70] },
+    { "day": 21, "type": "transfer", "description": "Recarga cuenta online", "category": "Transferencia interna", "account": "payroll", "to": "online", "amount": [120, 120] },
+    { "day": 22, "type": "expense", "description": "Farmacia", "category": "Salud", "account": "wallet", "amount": [8, 28], "every": 2, "offset": 0 },
+    { "day": 23, "type": "expense", "description": "Supermercado", "category": "Supermercado", "account": "payroll", "amount": [60, 121] },
+    { "day": 24, "type": "expense", "description": "Restaurante", "category": "Restaurantes", "account": "payroll", "amount": [34, 78] },
+    { "day": 25, "type": "income", "description": "Proyecto freelance", "category": "Freelance", "account": "online", "amount": [420, 780], "every": 3, "offset": 1 },
+    { "day": 26, "type": "expense", "description": "Escapada fin de semana", "category": "Viajes", "account": "payroll", "amount": [260, 420], "every": 6, "offset": 2 },
+    { "day": 26, "type": "transfer", "description": "Sobrante a la hucha", "category": "Transferencia interna", "account": "wallet", "to": "jar", "amount": [20, 20] },
+    { "day": 27, "type": "income", "description": "Nómina", "category": "Nómina", "account": "payroll", "amount": [2850, 2850] },
+    { "day": 28, "type": "expense", "description": "Seguro hogar", "category": "Vivienda", "account": "payroll", "amount": [26.5, 26.5] }
+  ],
+  "investments": [
+    { "name": "Fondo indexado global", "type": "funds", "invested": 12000, "start": 11650, "end": 14380 },
+    { "name": "ETF S&P 500", "type": "etf", "invested": 6000, "start": 5820, "end": 7115.4 },
+    { "name": "Plan de pensiones", "type": "pension", "invested": 8500, "start": 8420, "end": 9240.75 },
+    { "name": "Bitcoin", "type": "crypto", "invested": 1500, "start": 1640, "end": 1182.3 }
+  ],
+  "valuationNoise": 0.025,
+  "goals": [
+    { "name": "Fondo de emergencia", "target": 15000, "saved": 11200, "deadlineMonths": null },
+    { "name": "Viaje a Japón", "target": 4500, "saved": 1850, "deadlineMonths": 8 },
+    { "name": "Entrada vivienda", "target": 40000, "saved": 9600, "deadlineMonths": 36 },
+    { "name": "Portátil nuevo", "target": 1800, "saved": 1800, "deadlineMonths": null }
+  ]
+}
