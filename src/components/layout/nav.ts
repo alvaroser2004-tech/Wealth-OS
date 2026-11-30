@@ -19,3 +19,14 @@ export const NAV_ITEMS: readonly NavItem[] = [
 
 export const isActive = (pathname: string, href: NavItem["href"]): boolean =>
   href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
+
+/** Section order as laid out in the tab bar / sidebar; sub-pages sit right after their parent. */
+export const SECTION_ORDER: readonly string[] = NAV_ITEMS.flatMap((item) =>
+  item.href === "/movimientos" ? [item.href, "/movimientos/importar"] : [item.href],
+);
+
+/** +1 when `to` sits to the right of `from` in the section order, -1 when to the left. */
+export type NavDirection = 1 | -1;
+export function navDirection(from: string, to: string): NavDirection {
+  return SECTION_ORDER.indexOf(to) < SECTION_ORDER.indexOf(from) ? -1 : 1;
+}

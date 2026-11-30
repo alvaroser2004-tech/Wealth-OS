@@ -4,17 +4,19 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import type { AnchorHTMLAttributes, MouseEvent } from "react";
 import { useUIStore } from "@/lib/data/ui-store";
+import { navDirection } from "./nav";
 
 /** Matches `.page-exit` in globals.css. */
-export const PAGE_EXIT_MS = 180;
+export const PAGE_EXIT_MS = 200;
 
 let pendingNavigation: ReturnType<typeof setTimeout> | undefined;
 
 const prefersReducedMotion = (): boolean => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /**
- * Navigation with an exit: the current view fades out to the left, then the route changes
- * and the new view fades in from the right. A second tap during the exit retargets.
+ * Navigation with an exit, paged like iOS: going to a tab on the right, the current view
+ * fades out to the left and the new one comes in from the right (mirrored going left).
+ * A second tap during the exit retargets.
  */
 export function useTransitionNavigate(): (href: string) => void {
   const router = useRouter();
@@ -27,7 +29,7 @@ export function useTransitionNavigate(): (href: string) => void {
       setExitingPath(null);
       return;
     }
-    setExitingPath(pathname);
+    setExitingPath(pathname, navDirection(pathname, href));
     const delay = prefersReducedMotion() ? 0 : PAGE_EXIT_MS;
     pendingNavigation = setTimeout(() => router.push(href), delay);
   };
