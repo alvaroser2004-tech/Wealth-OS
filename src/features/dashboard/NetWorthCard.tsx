@@ -6,7 +6,7 @@ import { NetWorthChart } from "@/components/charts/NetWorthChart";
 import { TrendPill } from "@/components/charts/ChartTooltip";
 import { CountUp } from "@/components/charts/CountUp";
 import { EASINGS } from "@/components/charts/useGrowIn";
-import { TRACE_DELAY_MS, TRACE_MS } from "@/components/charts/useLineTrace";
+import { RANGE_TRACE_DELAY_MS, TRACE_DELAY_MS, TRACE_MS } from "@/components/charts/useLineTrace";
 import type { Cents } from "@/lib/finance/money";
 import { setText } from "@/lib/utils/dom";
 import { SERIES_COLORS } from "@/components/charts/AllocationChart";
@@ -26,8 +26,6 @@ const RANGE_PHRASE: Record<HistoryRange, string> = {
   ALL: "desde el inicio",
 };
 
-/** On a range change the new chart is already in place: the dot sets off almost at once. */
-const RANGE_TRACE_DELAY_MS = 60;
 
 /**
  * The headline figure counts up on the dot's own clock (its Animation's currentTime),

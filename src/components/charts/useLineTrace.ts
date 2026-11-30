@@ -6,6 +6,8 @@ import { whenLaunchDone } from "./useGrowIn";
 /** Long enough to read the history as it is drawn. The short delay follows the wait for a quiet main thread. */
 export const TRACE_MS = 1500;
 export const TRACE_DELAY_MS = 120;
+/** On a range change the new chart is already in place: the dots set off almost at once. */
+export const RANGE_TRACE_DELAY_MS = 60;
 /** easeInOutCubic: the pen accelerates out of the first day and settles on today. */
 export const TRACE_EASING = "cubic-bezier(0.65, 0, 0.35, 1)";
 
@@ -126,12 +128,13 @@ function startTrace({ container, path, series, dot }: TraceParts, delay: number)
 }
 
 /**
- * Draws the chart's line with a travelling dot, once, when the chart first appears
- * (after the launch screen). Calls `onDone` when the dot reaches today's value.
+ * Draws the chart's lines with travelling dots, once, when the chart first appears
+ * (after the launch screen). Each `.trace-dot` in the container draws the matching
+ * `.recharts-area` (same order); all share one timing so they arrive together.
+ * Calls `onDone` when the dots reach the last value.
  */
 export function useLineTrace(
   containerRef: RefObject<HTMLElement | null>,
-  dotRef: RefObject<HTMLElement | null>,
   enabled: boolean,
   onDone: () => void,
   onStart?: (dotAnimation: Animation) => void,
@@ -139,8 +142,7 @@ export function useLineTrace(
 ): void {
   useEffect(() => {
     const container = containerRef.current;
-    const dot = dotRef.current;
-    if (!enabled || !container || !dot) return;
+    if (!enabled || !container) return;
     if (prefersReducedMotion()) {
       container.setAttribute("data-tracing", "");
       onDone();
@@ -152,11 +154,15 @@ export function useLineTrace(
     let stopWaiting = (): void => undefined;
     let cancelled = false;
 
-    // Recharts draws after measuring its container, so wait for the curve to exist.
+    // Recharts draws after measuring its container, so wait for the curves to exist.
     const locate = () => {
-      const path = container.querySelector<SVGPathElement>(".recharts-area-curve");
-      const series = container.querySelector<SVGGElement>(".recharts-area");
-      if (!path || !series || !path.getAttribute("d")) {
+      const dots = [...container.querySelectorAll<HTMLElement>(".trace-dot")];
+      const parts = [...container.querySelectorAll<SVGGElement>(".recharts-area")].flatMap((series, i) => {
+        const path = series.querySelector<SVGPathElement>(".recharts-area-curve");
+        const dot = dots[i];
+        return path?.getAttribute("d") && dot ? [{ container, path, series, dot }] : [];
+      });
+      if (!parts.length || parts.length < dots.length) {
         frame = requestAnimationFrame(locate);
         return;
       }
@@ -169,7 +175,7 @@ export function useLineTrace(
         stopQuiet();
       };
       const trace = async () => {
-        animations = startTrace({ container, path, series, dot }, delay);
+        animations = parts.flatMap((part) => startTrace(part, delay));
         if (animations[0]) onStart?.(animations[0]);
         try {
           await Promise.all(animations.map((a) => a.finished));
@@ -189,5 +195,5 @@ export function useLineTrace(
       stopWaiting();
       animations.forEach((a) => a.cancel());
     };
-  }, [containerRef, dotRef, enabled, onDone, onStart, delay]);
+  }, [containerRef, enabled, onDone, onStart, delay]);
 }

@@ -1,10 +1,11 @@
 "use client";
 
-import { memo, useId, useMemo } from "react";
+import { memo, useCallback, useId, useMemo, useRef, useState, type CSSProperties } from "react";
 import {
   Area,
   AreaChart,
   CartesianGrid,
+  ReferenceDot,
   ReferenceLine,
   ResponsiveContainer,
   Tooltip,
@@ -16,8 +17,9 @@ import type { MonthlyFlow } from "@/lib/finance/cashflow";
 import { useFormat } from "@/lib/hooks/useFinance";
 import { formatMonthLong } from "@/lib/utils/dates";
 import { ChartTooltipCard, TooltipRow, TrendDelta } from "./ChartTooltip";
-import { CROSSHAIR } from "./NetWorthChart";
+import { CROSSHAIR, EndpointDot } from "./NetWorthChart";
 import { useDeferredMount } from "./useDeferredMount";
+import { TRACE_DELAY_MS, useLineTrace } from "./useLineTrace";
 
 const DEFAULT_HEIGHT = 240;
 const Y_AXIS_WIDTH = 56;
@@ -32,6 +34,9 @@ const GRADIENT_TOP_OPACITY = 0.2;
 const DASH = "3 5";
 /** Built after the net worth chart and the donut: one chart per task. */
 const CASHFLOW_MOUNT_FRAMES = 7;
+/** On a range change nothing else is being built: one frame is enough. */
+const QUICK_MOUNT_FRAMES = 1;
+const SERIES_KEYS = ["income", "expenses"] as const;
 
 const CHART_MARGIN = {
   top: MARGIN_TOP,
@@ -90,16 +95,31 @@ function FlowTooltip({
   );
 }
 
-/** Monthly income vs expenses: two soft areas that rise from zero on entry (`.chart-rise`). Transfers are never counted. */
+interface CashFlowChartProps {
+  readonly series: readonly MonthlyFlow[];
+  readonly height?: number;
+  /** Delay before the dots set off (shorter after a range change). */
+  readonly traceDelay?: number;
+  /** A range change: the chart is built at once instead of queuing behind the section's other charts. */
+  readonly quick?: boolean;
+}
+
+/**
+ * Monthly income vs expenses. On entry two dots travel from the first month to the last,
+ * drawing each line (and its soft fill) behind them; they arrive together. Transfers are never counted.
+ */
 export const CashFlowChart = memo(function CashFlowChart({
   series,
   height = DEFAULT_HEIGHT,
-}: {
-  readonly series: readonly MonthlyFlow[];
-  readonly height?: number;
-}) {
+  traceDelay = TRACE_DELAY_MS,
+  quick = false,
+}: CashFlowChartProps) {
   const id = useId();
-  const mounted = useDeferredMount(CASHFLOW_MOUNT_FRAMES);
+  const container = useRef<HTMLDivElement>(null);
+  const mounted = useDeferredMount(quick ? QUICK_MOUNT_FRAMES : CASHFLOW_MOUNT_FRAMES);
+  const [arrived, setArrived] = useState(false);
+  const handleArrival = useCallback(() => setArrived(true), []);
+  useLineTrace(container, mounted, handleArrival, undefined, traceDelay);
   const { money, settings } = useFormat();
   const max =
     Math.max(1, ...series.flatMap((m) => [m.income, m.expenses])) * HEADROOM;
@@ -108,14 +128,25 @@ export const CashFlowChart = memo(function CashFlowChart({
     [series],
   );
   const gradient = (key: SeriesKey): string => `${id}-${key}`;
+  const last = series.at(-1);
 
   return (
     <div
+      ref={container}
       style={{ height }}
-      className="chart-rise w-full"
+      className="trace-pending relative w-full"
       role="img"
       aria-label="Gráfico de ingresos y gastos por mes"
     >
+      {/* One dot per line, in the same order as the areas below. */}
+      {SERIES_KEYS.map((key) => (
+        <span
+          key={key}
+          className="trace-dot"
+          style={{ "--trace-color": SERIES[key].color } as CSSProperties /* Custom property, not in CSSProperties' keys. */}
+          aria-hidden
+        />
+      ))}
       {mounted && (
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart data={data} margin={CHART_MARGIN}>
@@ -180,7 +211,7 @@ export const CashFlowChart = memo(function CashFlowChart({
               cursor={CROSSHAIR}
               isAnimationActive={false}
             />
-            {(["income", "expenses"] as const).map((key) => (
+            {SERIES_KEYS.map((key) => (
               <Area
                 key={key}
                 type="monotone"
@@ -199,6 +230,19 @@ export const CashFlowChart = memo(function CashFlowChart({
                 }}
               />
             ))}
+            {arrived &&
+              last &&
+              SERIES_KEYS.map((key) => (
+                <ReferenceDot
+                  key={key}
+                  x={last.month}
+                  y={last[key]}
+                  ifOverflow="visible"
+                  shape={(props: { cx?: number; cy?: number }) => (
+                    <EndpointDot cx={props.cx} cy={props.cy} color={SERIES[key].color} pulse />
+                  )}
+                />
+              ))}
           </AreaChart>
         </ResponsiveContainer>
       )}

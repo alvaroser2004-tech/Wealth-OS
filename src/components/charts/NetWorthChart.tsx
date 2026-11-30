@@ -123,7 +123,7 @@ function NetWorthTooltip({
 }
 
 /** Today's value: a ringed dot, with one soft pulse when the tracing dot has just arrived. */
-function EndpointDot({
+export function EndpointDot({
   cx,
   cy,
   color,
@@ -174,13 +174,12 @@ export const NetWorthChart = memo(function NetWorthChart({
   const mounted = useDeferredMount();
   const gradientId = useId();
   const container = useRef<HTMLDivElement>(null);
-  const dot = useRef<HTMLSpanElement>(null);
   const [arrived, setArrived] = useState(!trace);
   const handleArrival = useCallback(() => {
     setArrived(true);
     onTraceEnd?.();
   }, [onTraceEnd]);
-  useLineTrace(container, dot, trace, handleArrival, onTraceStart, traceDelay);
+  useLineTrace(container, trace, handleArrival, onTraceStart, traceDelay);
   const { money, settings } = useFormat();
   const color = TREND_COLOR[trend];
 
@@ -228,7 +227,7 @@ export const NetWorthChart = memo(function NetWorthChart({
       role="img"
       aria-label="Gráfico de evolución del patrimonio neto"
     >
-      <span ref={dot} className="trace-dot" aria-hidden />
+      <span className="trace-dot" aria-hidden />
       {mounted && (
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart data={points as NetWorthPoint[]} margin={CHART_MARGIN}>
