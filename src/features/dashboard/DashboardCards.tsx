@@ -16,7 +16,7 @@ import { useAccountMap, useAllocation, useFormat, useMonthCashFlow, useMonthTopC
 import { formatMonthLong, todayISO } from "@/lib/utils/dates";
 import { cn } from "@/lib/utils/cn";
 
-function SeeAll({ href, label }: { readonly href: string; readonly label: string }) {
+export function SeeAll({ href, label }: { readonly href: string; readonly label: string }) {
   return (
     <Link href={href} className="inline-flex items-center gap-1 rounded-lg text-[0.8125rem] font-medium text-ink-2 hover:text-ink">
       {label}

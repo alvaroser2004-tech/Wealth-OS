@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { CatalogAssetSchema, DEFAULT_FAVORITES, MAX_CUSTOM_ASSETS } from "@/lib/markets/catalog";
 
 /**
  * Domain model for Wealth OS.
@@ -142,6 +143,15 @@ export const DEFAULT_SETTINGS: Settings = {
   showDecimals: true,
 };
 
+/** Market watchlist preferences. Older saves without it get the defaults. */
+export const MarketsPrefsSchema = z.object({
+  favorites: z.array(z.string()),
+  /** Assets added from search, on top of the default universe. */
+  custom: z.array(CatalogAssetSchema).max(MAX_CUSTOM_ASSETS),
+});
+export type MarketsPrefs = z.infer<typeof MarketsPrefsSchema>;
+export const DEFAULT_MARKETS_PREFS: MarketsPrefs = { favorites: [...DEFAULT_FAVORITES], custom: [] };
+
 /** Everything persisted. One versioned document, easy to back up or sync. */
 export const DataSnapshotSchema = z.object({
   accounts: z.array(AccountSchema),
@@ -149,6 +159,7 @@ export const DataSnapshotSchema = z.object({
   transactions: z.array(TransactionSchema),
   goals: z.array(GoalSchema),
   settings: SettingsSchema,
+  markets: MarketsPrefsSchema.default(DEFAULT_MARKETS_PREFS),
   /** True while the dataset is the fictitious demo data. */
   isDemo: z.boolean(),
 });
