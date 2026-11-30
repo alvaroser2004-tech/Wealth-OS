@@ -4,7 +4,6 @@ import { PageHeader } from "@/components/layout/PageHeader";
 import { formatDate, todayISO } from "@/lib/utils/dates";
 import { AllocationCard, GoalsCard, MonthCard, RecentTransactionsCard } from "./DashboardCards";
 import { CashFlowCard } from "./CashFlowCard";
-import { MarketsCard } from "./MarketsCard";
 import { NetWorthCard } from "./NetWorthCard";
 
 export function DashboardView() {
@@ -17,9 +16,6 @@ export function DashboardView() {
         </div>
         <div className="lg:col-span-4 *:h-full">
           <AllocationCard />
-        </div>
-        <div className="lg:col-span-12">
-          <MarketsCard />
         </div>
         <div className="lg:col-span-8 *:h-full">
           <CashFlowCard />

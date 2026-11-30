@@ -4,7 +4,6 @@ import { create } from "zustand";
 import type { z } from "zod";
 import { applyTransaction } from "@/lib/finance/ledger";
 import { todayISO } from "@/lib/utils/dates";
-import { CatalogAssetSchema, MAX_CUSTOM_ASSETS, type CatalogAsset } from "@/lib/markets/catalog";
 import { createDemoSnapshot, createEmptySnapshot } from "./demo";
 import { localStorageAdapter, type StorageAdapter } from "./storage";
 import {
@@ -66,11 +65,6 @@ interface DataActions {
 
   updateSettings(patch: Partial<Settings>): Result<Settings>;
 
-  toggleFavorite(symbol: string): void;
-  /** Adds an asset found in search to the tracked list (and to favorites). */
-  addCustomAsset(asset: CatalogAsset): Result;
-  removeCustomAsset(symbol: string): void;
-
   loadDemoData(): void;
   startEmpty(): void;
   replaceAll(snapshot: DataSnapshot): void;
@@ -101,7 +95,6 @@ export const useDataStore = create<DataStore>()((set, get) => {
     transactions: state.transactions,
     goals: state.goals,
     settings: state.settings,
-    markets: state.markets,
     isDemo: state.isDemo,
   });
 
@@ -291,36 +284,6 @@ export const useDataStore = create<DataStore>()((set, get) => {
       return { ok: true, value: current };
     },
 
-    toggleFavorite(symbol) {
-      set((s) => {
-        const has = s.markets.favorites.includes(symbol);
-        return { markets: { ...s.markets, favorites: has ? s.markets.favorites.filter((f) => f !== symbol) : [...s.markets.favorites, symbol] } };
-      });
-    },
-
-    addCustomAsset(asset) {
-      const { markets } = get();
-      if (markets.custom.some((a) => a.symbol === asset.symbol)) return { ok: true, value: undefined };
-      if (markets.custom.length >= MAX_CUSTOM_ASSETS) {
-        return fail(`Puedes seguir hasta ${MAX_CUSTOM_ASSETS} activos propios: cada uno consume consultas del plan de datos.`);
-      }
-      const parsed = validate(CatalogAssetSchema, asset);
-      if (!parsed.ok) return parsed;
-      set((s) => ({
-        markets: {
-          custom: [...s.markets.custom, parsed.value],
-          favorites: s.markets.favorites.includes(asset.symbol) ? s.markets.favorites : [...s.markets.favorites, asset.symbol],
-        },
-      }));
-      return { ok: true, value: undefined };
-    },
-
-    removeCustomAsset(symbol) {
-      set((s) => ({
-        markets: { custom: s.markets.custom.filter((a) => a.symbol !== symbol), favorites: s.markets.favorites.filter((f) => f !== symbol) },
-      }));
-    },
-
     restoreGoal(goal) {
       set((s) => ({ goals: [...s.goals, goal] }));
     },
@@ -332,11 +295,11 @@ export const useDataStore = create<DataStore>()((set, get) => {
     },
 
     loadDemoData() {
-      set({ ...createDemoSnapshot(), settings: get().settings, markets: get().markets, isDemo: true, loadError: null });
+      set({ ...createDemoSnapshot(), settings: get().settings, isDemo: true, loadError: null });
     },
 
     startEmpty() {
-      set({ ...createEmptySnapshot(get().settings), markets: get().markets, loadError: null });
+      set({ ...createEmptySnapshot(get().settings), loadError: null });
     },
 
     replaceAll(snapshot) {
@@ -373,7 +336,7 @@ export function startPersistence(): () => void {
 
   const unsubscribe = useDataStore.subscribe((state, previous) => {
     if (state.status !== "ready") return;
-    const dataChanged = (["accounts", "investments", "transactions", "goals", "settings", "markets", "isDemo"] as const).some(
+    const dataChanged = (["accounts", "investments", "transactions", "goals", "settings", "isDemo"] as const).some(
       (key) => state[key] !== previous[key],
     );
     if (!dataChanged && previous.status === "ready") return;

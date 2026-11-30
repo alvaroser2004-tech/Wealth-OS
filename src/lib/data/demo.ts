@@ -9,7 +9,6 @@ import { addMonths, todayISO, type ISODate } from "@/lib/utils/dates";
 import fixturesJson from "./demo-fixtures.json";
 import {
   AccountKindSchema,
-  DEFAULT_MARKETS_PREFS,
   DEFAULT_SETTINGS,
   INVESTMENT_TYPES,
   TransactionTypeSchema,
@@ -139,7 +138,7 @@ export function createDemoSnapshot(today: ISODate = todayISO()): DataSnapshot {
     createdAt,
   }));
 
-  return { accounts, investments, transactions: past, goals, settings: DEFAULT_SETTINGS, markets: DEFAULT_MARKETS_PREFS, isDemo: true };
+  return { accounts, investments, transactions: past, goals, settings: DEFAULT_SETTINGS, isDemo: true };
 }
 
 export const createEmptySnapshot = (settings = DEFAULT_SETTINGS): DataSnapshot => ({
@@ -148,6 +147,5 @@ export const createEmptySnapshot = (settings = DEFAULT_SETTINGS): DataSnapshot =
   transactions: [],
   goals: [],
   settings,
-  markets: DEFAULT_MARKETS_PREFS,
   isDemo: false,
 });

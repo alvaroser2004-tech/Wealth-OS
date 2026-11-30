@@ -57,23 +57,6 @@ Regla: `lib/finance` y `lib/import/prepare.ts` no importan React ni el store; so
 - El guardado tiene un *debounce* de 250 ms y se fuerza en `pagehide`/`visibilitychange`, así que cerrar la pestaña no pierde cambios.
 - El tema se guarda también en una clave aparte para aplicarlo antes del primer *paint* (script inline en `layout.tsx`).
 
-## Mercados (Twelve Data)
-
-```
-navegador ──(cada 60 s, pausado en segundo plano)──▶ /api/markets/{overview,series,search}
-                                                     │  'use cache: remote' (caché compartida)
-                                                     ▼
-                                    src/lib/markets/server/*  ──Authorization: apikey──▶ api.twelvedata.com
-```
-
-- **La clave** (`TWELVE_DATA_API_KEY`) solo se lee en `server/twelvedata.ts` (`import "server-only"`). Ni la clave ni el dominio del proveedor aparecen en el bundle del cliente.
-- **Validación**: cada respuesta se valida con Zod (`types.ts`); los errores del proveedor (`{code, message, status:"error"}`) se clasifican en `not_configured`, `invalid_key`, `plan_required`, `not_found`, `rate_limited_minute`, `rate_limited_day`… y la interfaz los explica. Un error nunca borra el último dato bueno: se sigue mostrando con su hora.
-- **Presupuesto del plan gratuito** (8 créditos/min, 800/día): los datos se cachean en el servidor para todos los dispositivos (cotización 15 min con mercado abierto, 90 min cerrado, 20 min cripto; histórico diario 6 h; semanal 24 h; búsqueda 7 días). Los símbolos se piden en orden de prioridad (favoritos primero) y tras un límite el servidor deja de llamar hasta que se reabre la ventana. Con la app abierta todo el día son ~740 créditos.
-- **Frescura**: cada precio lleva la hora de la cotización del proveedor: *Mercado abierto*, *Con retraso* (más de 20 min sin cotización nueva con el mercado abierto) o *Último cierre*.
-- **Índices**: Twelve Data no ofrece índices; se siguen con ETF que los replican y se indica: SPY (S&P 500), QQQ (Nasdaq-100), URTH (MSCI World), FEZ (EURO STOXX 50, en USD). Vanguard FTSE All-World se representa con VT (FTSE Global All Cap); la versión UCITS (VWCE, XETRA) requiere el plan Grow.
-- **Preferencias** (favoritos y activos añadidos, máx. 8) se guardan con el resto de datos del usuario.
-- `TWELVE_DATA_BASE_URL` solo existe para tests locales contra un servidor simulado; no se define en despliegues.
-
 ## Diseño y movimiento
 
 Sistema inspirado en Apple HIG: fondo `#f5f5f7` / negro, tarjetas blancas con bordes finos, tipografía del sistema (SF en Apple, Inter como respaldo) con *tracking* según el tamaño y cifras tabulares. La paleta de los gráficos está validada (contraste, daltonismo, luminosidad) en ambos modos.

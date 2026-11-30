@@ -2,6 +2,7 @@
 
 import { LineChart, Plus, RefreshCw, Trash2, TrendingUp } from "lucide-react";
 import { useState } from "react";
+import { PageHeader } from "@/components/layout/PageHeader";
 import { toneClass } from "@/components/ui/Amount";
 import { Button } from "@/components/ui/Button";
 import { Card, CardHeader } from "@/components/ui/Card";
@@ -76,7 +77,7 @@ function ByTypeCard({ investments }: { readonly investments: readonly Investment
 }
 
 const ROADMAP = [
-  { icon: RefreshCw, title: "Cartera valorada con cotizaciones", text: "Vincular tus posiciones a los precios de Mercados para que su valor se actualice solo." },
+  { icon: RefreshCw, title: "Cotizaciones automáticas", text: "Actualizar el valor de fondos, ETF y acciones sin introducirlo a mano." },
   { icon: LineChart, title: "Aportaciones y rentabilidad anualizada", text: "Registrar compras periódicas y calcular TWR/TIR." },
 ];
 
@@ -118,12 +119,15 @@ export function InvestmentsView() {
 
   return (
     <>
-      <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-[0.8125rem] text-ink-2">Tus inversiones, con lo invertido y su valor actual. Los valores se actualizan manualmente.</p>
-        <Button variant="primary" size="sm" className="self-start sm:self-auto" icon={<Plus size={15} strokeWidth={2} />} onClick={() => setDialog({ open: true, editing: null })}>
-          Añadir inversión
-        </Button>
-      </div>
+      <PageHeader
+        title="Inversiones"
+        description="Valor y rentabilidad de tus activos. Los valores se actualizan manualmente."
+        actions={
+          <Button variant="primary" icon={<Plus size={17} strokeWidth={2} />} onClick={() => setDialog({ open: true, editing: null })}>
+            Añadir inversión
+          </Button>
+        }
+      />
 
       {investments.length ? (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:gap-5">
